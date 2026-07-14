@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Jobs - JobHub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">JobHub</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="jobs.html">Browse Jobs</a></li>
+                <li id="nav-post" style="display:none;"><a href="post-job.html">Post Job</a></li>
+                <li id="nav-profile" style="display:none;"><a href="profile.html">Profile</a></li>
+                <li id="nav-auth"><a href="login.html">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="jobs-section">
+        <div class="container">
+            <h1>Find Jobs</h1>
+            
+            <div class="search-filters">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Job title, keywords...">
+                </div>
+                <div class="filters">
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="IT">IT & Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Sales">Sales & Marketing</option>
+                        <option value="HR">HR & Recruitment</option>
+                    </select>
+                    <select id="levelFilter">
+                        <option value="">All Levels</option>
+                        <option value="Entry">Entry Level</option>
+                        <option value="Mid">Mid Level</option>
+                        <option value="Senior">Senior Level</option>
+                    </select>
+                    <select id="typeFilter">
+                        <option value="">All Types</option>
+                        <option value="Full-Time">Full-Time</option>
+                        <option value="Part-Time">Part-Time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                </div>
+            </div>
+
+            <div id="jobsList" class="jobs-list">
+                <!-- Jobs will be populated here -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 JobHub. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        function displayJobs(jobs = null) {
+            const jobsList = document.getElementById('jobsList');
+            
+            if (!jobs) {
+                jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            }
+            
+            if (jobs.length === 0) {
+                jobsList.innerHTML = '<p class="no-jobs">No jobs found. Try adjusting your filters.</p>';
+                return;
+            }
+            
+            jobsList.innerHTML = jobs.map(job => `
+                <div class="job-card">
+                    <div class="job-header">
+                        <h3>${job.title}</h3>
+                        <span class="salary">${job.salary}</span>
+                    </div>
+                    <p class="company">${job.company}</p>
+                    <p class="location">${job.location}</p>
+                    <div class="job-tags">
+                        <span class="tag">${job.type}</span>
+                        <span class="tag">${job.level}</span>
+                        <span class="tag">${job.category}</span>
+                    </div>
+                    <p class="description">${job.description.substring(0, 150)}...</p>
+                    <a href="job-detail.html?id=${job.id}" class="btn btn-primary">View Details</a>
+                </div>
+            `).join('');
+        }
+        
+        function filterJobs() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const level = document.getElementById('levelFilter').value;
+            const type = document.getElementById('typeFilter').value;
+            
+            let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            
+            jobs = jobs.filter(job => {
+                const matchSearch = job.title.toLowerCase().includes(search) || 
+                                  job.description.toLowerCase().includes(search);
+                const matchCategory = !category || job.category === category;
+                const matchLevel = !level || job.level === level;
+                const matchType = !type || job.type === type;
+                
+                return matchSearch && matchCategory && matchLevel && matchType;
+            });
+            
+            displayJobs(jobs);
+        }
+        
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('levelFilter').value = '';
+            document.getElementById('typeFilter').value = '';
+            displayJobs();
+        }
+        
+        // Add event listeners
+        document.getElementById('searchInput').addEventListener('input', filterJobs);
+        document.getElementById('categoryFilter').addEventListener('change', filterJobs);
+        document.getElementById('levelFilter').addEventListener('change', filterJobs);
+        document.getElementById('typeFilter').addEventListener('change', filterJobs);
+        
+        // Display jobs on page load
+        displayJobs();
+    </script>
+</body>
+</html>

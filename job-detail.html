@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details - JobHub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">JobHub</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="jobs.html">Browse Jobs</a></li>
+                <li id="nav-post" style="display:none;"><a href="post-job.html">Post Job</a></li>
+                <li id="nav-profile" style="display:none;"><a href="profile.html">Profile</a></li>
+                <li id="nav-auth"><a href="login.html">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="job-detail-section">
+        <div class="container">
+            <a href="jobs.html" class="back-link">&larr; Back to Jobs</a>
+            
+            <div id="jobDetail" class="job-detail-container">
+                <!-- Job details will be populated here -->
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 JobHub. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        function getJobIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+        
+        function displayJobDetail() {
+            const jobId = getJobIdFromUrl();
+            const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            const job = jobs.find(j => j.id == jobId);
+            
+            const detailDiv = document.getElementById('jobDetail');
+            
+            if (!job) {
+                detailDiv.innerHTML = '<p>Job not found.</p>';
+                return;
+            }
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            const isApplied = currentUser && currentUser.appliedJobs && currentUser.appliedJobs.includes(job.id);
+            const applyButton = currentUser && currentUser.accountType === 'job_seeker' 
+                ? `<button class="btn btn-primary" onclick="applyForJob(${job.id})" ${isApplied ? 'disabled' : ''}>
+                    ${isApplied ? 'Already Applied' : 'Apply Now'}
+                   </button>`
+                : '';
+            
+            detailDiv.innerHTML = `
+                <div class="job-detail-header">
+                    <h1>${job.title}</h1>
+                    <p class="company-name">${job.company}</p>
+                </div>
+                
+                <div class="job-detail-content">
+                    <div class="job-info">
+                        <div class="info-item">
+                            <strong>Location:</strong> ${job.location}
+                        </div>
+                        <div class="info-item">
+                            <strong>Salary:</strong> ${job.salary}
+                        </div>
+                        <div class="info-item">
+                            <strong>Job Type:</strong> ${job.type}
+                        </div>
+                        <div class="info-item">
+                            <strong>Experience Level:</strong> ${job.level}
+                        </div>
+                        <div class="info-item">
+                            <strong>Category:</strong> ${job.category}
+                        </div>
+                    </div>
+                    
+                    <div class="job-description">
+                        <h3>Job Description</h3>
+                        <p>${job.description}</p>
+                    </div>
+                    
+                    <div class="job-requirements">
+                        <h3>Requirements</h3>
+                        <ul>
+                            ${(job.requirements || []).map(req => `<li>${req}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="job-benefits">
+                        <h3>Benefits</h3>
+                        <ul>
+                            ${(job.benefits || []).map(benefit => `<li>${benefit}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="apply-section">
+                        ${applyButton}
+                        ${!currentUser ? '<p><a href="login.html">Login to apply</a></p>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function applyForJob(jobId) {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || currentUser.accountType !== 'job_seeker') {
+                alert('Only job seekers can apply for jobs!');
+                return;
+            }
+            
+            if (!currentUser.appliedJobs) {
+                currentUser.appliedJobs = [];
+            }
+            
+            if (currentUser.appliedJobs.includes(jobId)) {
+                alert('You have already applied for this job!');
+                return;
+            }
+            
+            currentUser.appliedJobs.push(jobId);
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Update user in users array
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].appliedJobs = currentUser.appliedJobs;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            alert('Application submitted successfully!');
+            displayJobDetail();
+        }
+        
+        // Display job on page load
+        displayJobDetail();
+    </script>
+</body>
+</html>

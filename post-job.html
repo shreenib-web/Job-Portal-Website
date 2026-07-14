@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job - JobHub</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">JobHub</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="jobs.html">Browse Jobs</a></li>
+                <li id="nav-post" style="display:none;"><a href="post-job.html">Post Job</a></li>
+                <li id="nav-profile" style="display:none;"><a href="profile.html">Profile</a></li>
+                <li id="nav-auth"><a href="login.html">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="post-job-section">
+        <div class="container">
+            <h1>Post a Job</h1>
+            
+            <div id="authMessage" class="auth-message" style="display:none;">
+                <p>You must be logged in as an employer to post a job. <a href="login.html">Login here</a></p>
+            </div>
+            
+            <form id="postJobForm" style="display:none;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" id="jobTitle" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" id="company" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="location" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Salary Range *</label>
+                        <input type="text" id="salary" placeholder="e.g., $50,000 - $70,000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option value="IT">IT & Technology</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Sales">Sales & Marketing</option>
+                            <option value="HR">HR & Recruitment</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Job Type *</label>
+                        <select id="jobType" required>
+                            <option value="">Select Type</option>
+                            <option value="Full-Time">Full-Time</option>
+                            <option value="Part-Time">Part-Time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Remote">Remote</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Experience Level *</label>
+                        <select id="level" required>
+                            <option value="">Select Level</option>
+                            <option value="Entry">Entry Level</option>
+                            <option value="Mid">Mid Level</option>
+                            <option value="Senior">Senior Level</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Job Description *</label>
+                    <textarea id="description" rows="6" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Requirements (comma-separated)</label>
+                    <textarea id="requirements" rows="3" placeholder="e.g., 5+ years experience, JavaScript, React"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Benefits (comma-separated)</label>
+                    <textarea id="benefits" rows="3" placeholder="e.g., Health Insurance, Flexible Hours, 401k"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large">Post Job</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 JobHub. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        function checkAuthAndShowForm() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            
+            if (!currentUser || currentUser.accountType !== 'employer') {
+                document.getElementById('authMessage').style.display = 'block';
+                document.getElementById('postJobForm').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('authMessage').style.display = 'none';
+            document.getElementById('postJobForm').style.display = 'block';
+        }
+        
+        document.getElementById('postJobForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            const job = {
+                id: Date.now(),
+                title: document.getElementById('jobTitle').value,
+                company: document.getElementById('company').value,
+                location: document.getElementById('location').value,
+                salary: document.getElementById('salary').value,
+                category: document.getElementById('category').value,
+                type: document.getElementById('jobType').value,
+                level: document.getElementById('level').value,
+                description: document.getElementById('description').value,
+                requirements: document.getElementById('requirements').value.split(',').map(r => r.trim()).filter(r => r),
+                benefits: document.getElementById('benefits').value.split(',').map(b => b.trim()).filter(b => b),
+                postedBy: currentUser.id,
+                postedDate: new Date().toLocaleDateString()
+            };
+            
+            const jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+            jobs.push(job);
+            localStorage.setItem('jobs', JSON.stringify(jobs));
+            
+            alert('Job posted successfully!');
+            this.reset();
+            window.location.href = 'jobs.html';
+        });
+        
+        checkAuthAndShowForm();
+    </script>
+</body>
+</html>

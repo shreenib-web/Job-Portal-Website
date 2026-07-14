@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Find Your Dream Job</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">JobHub</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="jobs.html">Browse Jobs</a></li>
+                <li id="nav-post" style="display:none;"><a href="post-job.html">Post Job</a></li>
+                <li id="nav-profile" style="display:none;"><a href="profile.html">Profile</a></li>
+                <li id="nav-auth"><a href="login.html">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Find Your Dream Job</h1>
+            <p>Connect with top employers and land your next opportunity</p>
+            <div class="hero-buttons">
+                <a href="jobs.html" class="btn btn-primary">Browse Jobs</a>
+                <a href="post-job.html" class="btn btn-secondary">Post a Job</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="container">
+            <div class="stat-item">
+                <h3 id="job-count">0</h3>
+                <p>Active Jobs</p>
+            </div>
+            <div class="stat-item">
+                <h3 id="user-count">0</h3>
+                <p>Registered Users</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p>Free to Use</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <h2>Why Choose JobHub?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Easy Job Search</h3>
+                    <p>Find jobs that match your skills and interests with advanced filters.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>For Employers</h3>
+                    <p>Post jobs and connect with qualified candidates instantly.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Secure Applications</h3>
+                    <p>Apply directly and track your application status in real-time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 JobHub. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
