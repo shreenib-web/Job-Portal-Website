@@ -40,23 +40,29 @@
 
     <script src="app.js"></script>
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            const email = document.getElementById('loginEmail').value;
+
+            const email = document.getElementById('loginEmail').value.trim();
             const password = document.getElementById('loginPassword').value;
-            
-            const users = JSON.parse(localStorage.getItem('users') || '[]');
-            const user = users.find(u => u.email === email && u.password === password);
-            
-            if (!user) {
-                alert('Invalid email or password!');
-                return;
+            const button = this.querySelector('button[type="submit"]');
+
+            button.disabled = true;
+            button.textContent = 'Logging in...';
+            try {
+                const data = await apiRequest('/auth/login', {
+                    method: 'POST',
+                    body: { email, password }
+                });
+                saveSession(data.token, data.user);
+                alert('Login successful!');
+                window.location.href = 'index.html';
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Login';
             }
-            
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            alert('Login successful!');
-            window.location.href = 'index.html';
         });
     </script>
 </body>

@@ -30,7 +30,7 @@
                 </div>
                 <div class="form-group">
                     <label>Password</label>
-                    <input type="password" id="regPassword" required>
+                    <input type="password" id="regPassword" minlength="6" required>
                 </div>
                 <div class="form-group">
                     <label>Account Type</label>
@@ -52,37 +52,30 @@
 
     <script src="app.js"></script>
     <script>
-        document.getElementById('registerForm').addEventListener('submit', function(e) {
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            const name = document.getElementById('regName').value;
-            const email = document.getElementById('regEmail').value;
+
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
             const password = document.getElementById('regPassword').value;
             const accountType = document.getElementById('accountType').value;
-            
-            // Check if email already exists
-            const users = JSON.parse(localStorage.getItem('users') || '[]');
-            if (users.find(u => u.email === email)) {
-                alert('Email already registered!');
-                return;
+            const button = this.querySelector('button[type="submit"]');
+
+            button.disabled = true;
+            button.textContent = 'Creating account...';
+            try {
+                await apiRequest('/auth/register', {
+                    method: 'POST',
+                    body: { name, email, password, accountType }
+                });
+                alert('Account created successfully! Please login.');
+                window.location.href = 'login.html';
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Register';
             }
-            
-            // Create new user
-            const user = {
-                id: Date.now(),
-                name,
-                email,
-                password,
-                accountType,
-                profile: {},
-                appliedJobs: []
-            };
-            
-            users.push(user);
-            localStorage.setItem('users', JSON.stringify(users));
-            
-            alert('Account created successfully! Please login.');
-            window.location.href = 'login.html';
         });
     </script>
 </body>

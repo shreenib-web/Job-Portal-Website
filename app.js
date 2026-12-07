@@ -1,3 +1,85 @@
+// ===== Backend API =====
+// Login/register go through the Express server in /server (see server/README.md).
+const API_SERVER = 'http://localhost:5050';
+// When these pages are served by the API server itself, call it on the same origin
+const API_BASE_URL = (window.location.port === new URL(API_SERVER).port ? '' : API_SERVER) + '/api';
+
+// fetch wrapper: sends JSON + the saved login token, throws an Error with the server's message
+async function apiRequest(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem('token');
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    let response;
+    try {
+        response = await fetch(API_BASE_URL + path, {
+            method: options.method || 'GET',
+            headers,
+            body: options.body ? JSON.stringify(options.body) : undefined
+        });
+    } catch {
+        throw new Error('Cannot reach the server. Make sure the backend is running (cd server && npm run dev).');
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = new Error(data.message || `Request failed (${response.status})`);
+        error.status = response.status;
+        throw error;
+    }
+    return data;
+}
+
+// Save the logged-in user. Jobs and applications still live in localStorage,
+// so we keep a local copy of the user (without password) to hold appliedJobs.
+function saveSession(token, user) {
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    let localUser = users.find(u => u.id === user.id);
+    if (!localUser) {
+        localUser = { ...user, appliedJobs: [] };
+        users.push(localUser);
+    } else {
+        Object.assign(localUser, user);
+    }
+    localStorage.setItem('users', JSON.stringify(users));
+    localStorage.setItem('token', token);
+    localStorage.setItem('currentUser', JSON.stringify(localUser));
+}
+
+function clearSession() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('currentUser');
+}
+
+// If the saved token has expired or is invalid, log the user out
+async function verifySession() {
+    if (!localStorage.getItem('token')) {
+        // Old localStorage-only login without a token: no longer valid
+        if (localStorage.getItem('currentUser')) {
+            clearSession();
+            updateNavigation();
+        }
+        return;
+    }
+    try {
+        await apiRequest('/auth/me');
+    } catch (err) {
+        if (err.status === 401) {
+            clearSession();
+            updateNavigation();
+        }
+    }
+}
+
+// Older versions stored plain-text passwords in localStorage; remove them
+function removeStoredPasswords() {
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    if (users.some(u => 'password' in u)) {
+        users.forEach(u => delete u.password);
+        localStorage.setItem('users', JSON.stringify(users));
+    }
+}
+
 // Update navigation based on login status
 function updateNavigation() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
@@ -15,7 +97,7 @@ function updateNavigation() {
 
 // Logout function
 function logout() {
-    localStorage.removeItem('currentUser');
+    clearSession();
     alert('Logged out successfully!');
     window.location.href = 'index.html';
 }
@@ -134,32 +216,11 @@ function initializeSampleData() {
     }
 }
 
-// Initialize sample user if none exists
-function initializeSampleUser() {
-    const users = JSON.parse(localStorage.getItem('users') || '[]');
-    
-    if (users.length === 0) {
-        const sampleUser = {
-            id: 1,
-            name: "Company Admin",
-            email: "admin@company.com",
-            password: "admin123",
-            accountType: "employer",
-            profile: {
-                description: "Sample employer account"
-            },
-            appliedJobs: []
-        };
-        
-        users.push(sampleUser);
-        localStorage.setItem('users', JSON.stringify(users));
-    }
-}
-
 // Run on page load
 document.addEventListener('DOMContentLoaded', function() {
     updateNavigation();
     updateStats();
     initializeSampleData();
-    initializeSampleUser();
+    removeStoredPasswords();
+    verifySession();
 });
